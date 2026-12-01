@@ -83,6 +83,8 @@ Z kluczem API Plausible polecenie `npm run fetch-stats` zapisuje plik `popular.j
 
 Projekt działa na Vercel i na Netlify. Polecenie `npm run build` przygotowuje dane w katalogu `dist/data/` i buduje stronę do katalogu `dist/`. Mapa używa danych z `dist/data/`, więc budowanie nie wysyła tilesetu do Mapbox.
 
+Na końcu budowania skrypt `scripts/build-sitemap.mjs` zapisuje mapę strony `dist/sitemap.xml` (strona główna i karta każdej stacji z bieżącego wydania) oraz plik `dist/robots.txt` z adresem mapy strony. Skrypt działa po webpacku, bo webpack czyści katalog `dist/`.
+
 Dane strony powstają na jeden z dwóch sposobów (skrypt `scripts/data.mjs`):
 
 - **Kopia z działającej strony.** Skrypt pobiera gotowe pliki z `https://nadajniki.yasiu.pl/data/`. Kopia trwa kilka sekund. Skrypt robi kopię, jeśli BIP UKE nie ma nowszego wydania niż strona i jeśli kod potoku danych jest taki sam jak na stronie.
@@ -108,6 +110,7 @@ Zmienne środowiskowe:
 | `PLAUSIBLE_URL` | Adres instancji Plausible. Wartość domyślna: `https://plausible.yasiu.pl`. |
 | `PLAUSIBLE_SITE_ID` | Domena strony w Plausible. Wartość domyślna: `nadajniki.yasiu.pl`. |
 | `PLAUSIBLE_PERIOD` | Okres statystyk. Wartość domyślna: `30d`. |
+| `SITE_URL` | Adres strony w mapie strony i w pliku `robots.txt`. Wartość domyślna: `https://nadajniki.yasiu.pl`. |
 | `DEPLOY_HOOK_URL` | Adres deploy hooka. Funkcja cykliczna wywołuje ten adres w dniu przebudowy. |
 | `CRON_SECRET` | Tylko Vercel. Vercel wysyła tę wartość w nagłówku `Authorization`. Funkcja odrzuca wywołania bez tej wartości. |
 

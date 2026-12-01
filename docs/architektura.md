@@ -10,14 +10,15 @@ Potok budowania:
 
 ```text
                     ┌─ kopia: działająca strona /data/ ──────────────────────────────┐
-scripts/data.mjs ───┤                                                                ├─► dist/data/ ─► build-app ─► dist/
+scripts/data.mjs ───┤                                                                ├─► dist/data/ ─► build-app ─► build-sitemap ─► dist/
                     └─ pełne budowanie: fetch-data ─► build-data ─► fetch-stats ─────┘
 ```
 
-Polecenie `npm run build` uruchamia dwa kroki:
+Polecenie `npm run build` uruchamia trzy kroki:
 
 1. `data` (skrypt `scripts/data.mjs`) przygotowuje katalog `dist/data/`. Skrypt kopiuje dane z działającej strony albo uruchamia pełne budowanie danych.
 2. `build-app` buduje aplikację (webpack) do katalogu `dist/`. Webpack czyści katalog `dist/`, ale zostawia katalog `dist/data/`.
+3. `build-sitemap` (skrypt `scripts/build-sitemap.mjs`) zapisuje mapę strony `dist/sitemap.xml` i plik `dist/robots.txt`. Ten krok jest ostatni, bo webpack czyści katalog `dist/`.
 
 Pełne budowanie danych uruchamia kolejno trzy skrypty:
 
@@ -143,6 +144,19 @@ Jeśli bieżące wydanie nie ma stacji z adresu, aplikacja wczytuje historię zm
 - Przeniesiona stacja otwiera się pod nowym identyfikatorem. Aplikacja poprawia adres.
 - Usunięta stacja otwiera się z informacją o wydaniu, w którym zniknęła.
 - Nieznany identyfikator daje komunikat. Aplikacja zmienia adres na stronę główną.
+
+### Mapa strony
+
+Skrypt `scripts/build-sitemap.mjs` zapisuje plik `dist/sitemap.xml` z adresem strony głównej i adresem karty każdej stacji z bieżącego wydania wykazu. Adres karty powstaje z tej samej reguły co funkcja `stationPath()` w pliku `src/js/data.js`, więc adres z mapy strony jest tym samym adresem, który aplikacja pokazuje po otwarciu karty.
+
+Zasady:
+
+- Pole `lastmod` to data wydania, w którym stacja zmieniła się albo pojawiła w wykazie. Bez historii zmian zostaje data bieżącego wydania.
+- Mapa nie ma stacji usuniętych z wykazu ani adresów z filtrami: te same stacje byłyby w mapie wiele razy.
+- Stacja z błędnymi współrzędnymi (`badLocation`) jest w mapie, bo jej karta działa. Mapa Mapbox nie pokazuje takiej stacji.
+- Protokół sitemap dopuszcza 50 000 adresów w jednym pliku. Powyżej 45 000 adresów (stała `MAX_URLS`) skrypt dzieli mapę na pliki `sitemap-N.xml`, a plik `sitemap.xml` jest wtedy indeksem tych plików. Wykaz ma około 23 000 stacji, więc na razie powstaje jeden plik.
+- Plik `dist/robots.txt` ma adres mapy strony i nie blokuje żadnej ścieżki. Katalog `/data/` zostaje otwarty, bo bez tych plików przeglądarka robota nie zbuduje karty stacji.
+- Adres strony bierze się ze zmiennej `SITE_URL` (domyślnie `https://nadajniki.yasiu.pl`).
 
 ## Statystyki wejść
 
@@ -294,6 +308,8 @@ Service worker działa tylko w wersji produkcyjnej.
 | Obszar poprawnych współrzędnych | stała `AREA` w `scripts/lib/stations.mjs` |
 | Limit obszarów obsługi na mapie | stała `COVERAGE_LIMIT` w `src/js/map.js` |
 | Kolory interfejsu | tokeny CSS w `src/style.scss` |
+| Adres strony w mapie strony i w `robots.txt` | zmienna środowiskowa `SITE_URL` |
+| Limit adresów w jednym pliku mapy strony | stała `MAX_URLS` w `scripts/build-sitemap.mjs` |
 
 ## Testy
 
@@ -303,5 +319,6 @@ Polecenie `npm test` uruchamia testy jednostkowe (wbudowany moduł testów Node.
 - `test/search-filters.test.mjs`: parser zapytania, dopasowanie stacji, filtry i fasety, filtr ulubionych, filtr punktu, zapis filtrów w adresie URL, formatowanie, ścieżki stacji.
 - `test/analytics.test.mjs`: zdarzenia Plausible.
 - `test/export.test.mjs`: nazwy kanałów CHIRP, plik CHIRP (kanały tylko do odbioru, krok strojenia, tryb, limit kanałów), pliki SDR# i CSV.
+- `test/sitemap.test.mjs`: adresy w mapie strony, zgodność z `stationPath()`, daty `lastmod`, podział na pliki, plik `robots.txt`.
 
 Testy nie sprawdzają interfejsu w przeglądarce. Po zmianie interfejsu uruchom `npm run serve` i sprawdź stronę w przeglądarce.

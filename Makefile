@@ -20,5 +20,8 @@ fetch-stats:
 build:
 	npm run build-app
 
+sitemap:
+	npm run build-sitemap
+
 test:
 	npm test

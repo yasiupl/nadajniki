@@ -73,7 +73,8 @@ export default (env, argv) => {
                 maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
                 // Adresy /stacja/... to ta sama aplikacja (index.html).
                 navigateFallback: '/index.html',
-                navigateFallbackDenylist: [/^\/api\//, /^\/data\//],
+                // sitemap.xml i robots.txt to pliki, nie aplikacja: otwarte w przeglądarce nie mogą dostać index.html.
+                navigateFallbackDenylist: [/^\/api\//, /^\/data\//, /^\/robots\.txt$/, /^\/sitemap[^/]*\.xml$/],
                 runtimeCaching: [
                     {
                         // Dane zmieniają się co miesiąc: najpierw sieć, kopia tylko bez połączenia.

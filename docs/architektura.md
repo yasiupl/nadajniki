@@ -36,10 +36,14 @@ Pełne budowanie danych trwa kilka minut. Zmiana interfejsu nie zmienia danych, 
 | Strona nie ma pliku `manifest.json` | Pełne budowanie. |
 | Skrót potoku danych jest inny niż w `manifest.json` | Pełne budowanie. |
 | `DATA_BUILD=reuse` | Kopia. |
-| BIP UKE ma nowsze wydanie niż strona | Pełne budowanie. |
-| BIP UKE ma to samo wydanie co strona | Kopia. |
-| BIP UKE nie działa, podgląd gałęzi, dane młodsze niż 31 dni | Kopia. |
-| BIP UKE nie działa, inne przypadki | Pełne budowanie. |
+| Podgląd gałęzi | Kopia, nawet jeśli BIP UKE ma nowsze wydanie. |
+| Produkcja, BIP UKE ma nowsze wydanie niż strona | Pełne budowanie. |
+| Produkcja, BIP UKE ma to samo wydanie co strona | Kopia. |
+| Produkcja, BIP UKE nie działa | Pełne budowanie. |
+
+Podgląd gałęzi nie pyta BIP UKE: pull request zmienia interfejs, a nie dane, więc wystarczą mu dane ze strony, choćby były o wydanie starsze. Świeże dane buduje produkcja — funkcja cykliczna w dniu przebudowy albo ręczny workflow GitHub Actions. Pełne budowanie w podglądzie wymusza `DATA_BUILD=full`.
+
+Decyzję podejmuje funkcja `decideData` z pliku `lib/data-reuse.mjs`, a skrypt `scripts/data.mjs` tylko pobiera plik `manifest.json` i wydanie z BIP UKE.
 
 Skrót potoku danych (`scripts/lib/pipeline.mjs`) obejmuje pliki `scripts/fetch-data.mjs`, `scripts/build-data.mjs` i `scripts/lib/*.mjs`. Zmiana tych plików wymusza pełne budowanie, bo format danych może być inny. Skrót nie zależy od końców linii.
 

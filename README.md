@@ -85,10 +85,10 @@ Projekt działa na Vercel i na Netlify. Polecenie `npm run build` przygotowuje d
 
 Dane strony powstają na jeden z dwóch sposobów (skrypt `scripts/data.mjs`):
 
-- **Kopia z działającej strony.** Skrypt pobiera gotowe pliki z `https://nadajniki.yasiu.pl/data/`. Kopia trwa kilka sekund. Skrypt robi kopię, jeśli BIP UKE nie ma nowszego wydania niż strona i jeśli kod potoku danych jest taki sam jak na stronie.
-- **Pełne budowanie.** Skrypt pobiera dane UKE, przetwarza je i pobiera statystyki. Pełne budowanie trwa kilka minut. Skrypt buduje dane od nowa po nowym wydaniu w BIP UKE i po zmianie skryptów danych.
+- **Kopia z działającej strony.** Skrypt pobiera gotowe pliki z `https://nadajniki.yasiu.pl/data/`. Kopia trwa kilka sekund. Podgląd gałęzi kopiuje dane zawsze, a produkcja wtedy, gdy BIP UKE nie ma nowszego wydania niż strona. W obu przypadkach kod potoku danych musi być taki sam jak na stronie.
+- **Pełne budowanie.** Skrypt pobiera dane UKE, przetwarza je i pobiera statystyki. Pełne budowanie trwa kilka minut. Produkcja buduje dane od nowa po nowym wydaniu w BIP UKE, a każde budowanie — po zmianie skryptów danych.
 
-Jeśli BIP UKE nie działa, podgląd gałęzi kopiuje dane młodsze niż 31 dni. Produkcja buduje dane od nowa. Polecenie `node scripts/data.mjs --dry-run` pokazuje decyzję bez budowania.
+Podgląd gałęzi nie pyta BIP UKE: pull request zmienia interfejs, a nie dane. Świeże dane buduje produkcja — funkcja cykliczna w dniu przebudowy albo ręczny workflow GitHub Actions. Jeśli BIP UKE nie działa, produkcja buduje dane od nowa. Pełne budowanie w podglądzie wymusza `DATA_BUILD=full`, a polecenie `node scripts/data.mjs --dry-run` pokazuje decyzję bez budowania.
 
 Konfiguracja platform:
 

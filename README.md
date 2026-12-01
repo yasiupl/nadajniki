@@ -81,7 +81,7 @@ Z kluczem API Plausible polecenie `npm run fetch-stats` zapisuje plik `popular.j
 
 ## Wdrożenie
 
-Projekt działa na Vercel i na Netlify. Polecenie `npm run build` przygotowuje dane w katalogu `dist/data/` i buduje stronę do katalogu `dist/`. Mapa używa danych z `dist/data/`, więc budowanie nie wysyła tilesetu do Mapbox.
+Projekt działa na Vercel i na Netlify. Polecenie `npm run build` przygotowuje dane w katalogu `dist/data/`, buduje stronę do katalogu `dist/` i zapisuje mapę strony. Mapa używa danych z `dist/data/`, więc budowanie nie wysyła tilesetu do Mapbox.
 
 Dane strony powstają na jeden z dwóch sposobów (skrypt `scripts/data.mjs`):
 
@@ -97,12 +97,15 @@ Konfiguracja platform:
 
 Oba pliki konfiguracji kierują adresy `/stacja/*` do `index.html`.
 
+Polecenie `npm run build-sitemap` zapisuje mapę strony dla wyszukiwarek: plik `sitemap.xml` z adresem strony głównej i kartą każdej stacji z bieżącego wykazu oraz plik `robots.txt`, który wskazuje mapę strony. Skrypt czyta plik `dist/data/stations.json`, więc działa po przygotowaniu danych i po zbudowaniu aplikacji. Opis plików jest w dokumencie [docs/architektura.md](docs/architektura.md#mapa-strony).
+
 Zmienne środowiskowe:
 
 | Zmienna | Opis |
 | --- | --- |
 | `DATA_BUILD` | Sposób przygotowania danych: `auto` (domyślnie), `full` (zawsze pełne budowanie), `reuse` (kopia bez sprawdzania wydania w BIP UKE). |
 | `DATA_REUSE_URL` | Strona, z której skrypt kopiuje dane. Wartość domyślna: `https://nadajniki.yasiu.pl`. |
+| `SITE_URL` | Adres strony w mapie strony i w pliku `robots.txt`. Wartość domyślna: `https://nadajniki.yasiu.pl`. |
 | `HISTORY_MONTHS` | Liczba poprzednich wydań do historii zmian. Wartość domyślna: `12`. Wartość `0` wyłącza historię. |
 | `PLAUSIBLE_API_KEY` | Klucz API Plausible (Stats API). Bez klucza strona nie pokazuje liczby wyświetleń. |
 | `PLAUSIBLE_URL` | Adres instancji Plausible. Wartość domyślna: `https://plausible.yasiu.pl`. |

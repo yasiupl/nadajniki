@@ -10,14 +10,15 @@ Potok budowania:
 
 ```text
                     ┌─ kopia: działająca strona /data/ ──────────────────────────────┐
-scripts/data.mjs ───┤                                                                ├─► dist/data/ ─► build-app ─► dist/
+scripts/data.mjs ───┤                                                                ├─► dist/data/ ─► build-app ─► build-sitemap ─► dist/
                     └─ pełne budowanie: fetch-data ─► build-data ─► fetch-stats ─────┘
 ```
 
-Polecenie `npm run build` uruchamia dwa kroki:
+Polecenie `npm run build` uruchamia trzy kroki:
 
 1. `data` (skrypt `scripts/data.mjs`) przygotowuje katalog `dist/data/`. Skrypt kopiuje dane z działającej strony albo uruchamia pełne budowanie danych.
 2. `build-app` buduje aplikację (webpack) do katalogu `dist/`. Webpack czyści katalog `dist/`, ale zostawia katalog `dist/data/`.
+3. `build-sitemap` (skrypt `scripts/build-sitemap.mjs`) zapisuje pliki `dist/sitemap.xml` i `dist/robots.txt`. Krok jest ostatni, bo webpack czyści katalog `dist/`.
 
 Pełne budowanie danych uruchamia kolejno trzy skrypty:
 
@@ -143,6 +144,18 @@ Jeśli bieżące wydanie nie ma stacji z adresu, aplikacja wczytuje historię zm
 - Przeniesiona stacja otwiera się pod nowym identyfikatorem. Aplikacja poprawia adres.
 - Usunięta stacja otwiera się z informacją o wydaniu, w którym zniknęła.
 - Nieznany identyfikator daje komunikat. Aplikacja zmienia adres na stronę główną.
+
+### Mapa strony
+
+Plik `/sitemap.xml` podaje wyszukiwarkom stronę główną i kartę każdej stacji z bieżącego wykazu. Plik `/robots.txt` wskazuje mapę strony.
+
+- Moduł `lib/sitemap.mjs` składa adresy i pliki XML, skrypt `scripts/build-sitemap.mjs` zapisuje je do katalogu `dist/`.
+- Adresy kart powstają z tego samego slugu co w aplikacji: moduł używa funkcji `slugify` z pliku `src/js/format.js`.
+- `lastmod` to data ostatniej zmiany stacji z historii zmian. Bez historii zostaje data wydania wykazu.
+- Mapa strony pomija stacje usunięte: ich karty pokazują tylko informację o zniknięciu z wykazu.
+- Protokół sitemap dopuszcza 50 000 adresów w pliku. Wykaz ma ich ok. 23 000, więc powstaje jeden plik. Po przekroczeniu limitu `sitemap.xml` staje się indeksem plików `sitemap-N.xml`.
+- Zmienna środowiskowa `SITE_URL` zmienia adres strony w linkach. Wartość domyślna: `https://nadajniki.yasiu.pl`.
+- Plik `robots.txt` nie blokuje katalogu `/data/`. Bez tych plików wyszukiwarka nie zbuduje treści karty stacji.
 
 ## Statystyki wejść
 
@@ -281,7 +294,7 @@ Service worker działa tylko w wersji produkcyjnej.
 
 - Service worker zapisuje pliki aplikacji w pamięci podręcznej przeglądarki.
 - Pliki z katalogu `/data/` service worker pobiera najpierw z sieci. Kopię z pamięci podręcznej używa tylko bez połączenia.
-- Nawigacja do adresów `/stacja/*` dostaje plik `index.html` z pamięci podręcznej.
+- Nawigacja do adresów `/stacja/*` dostaje plik `index.html` z pamięci podręcznej. Adresy `/api/*`, `/data/*`, `/robots.txt` i `/sitemap*.xml` są wyjątkiem: to nie jest aplikacja.
 
 ## Gdzie zmienić
 
@@ -294,6 +307,7 @@ Service worker działa tylko w wersji produkcyjnej.
 | Obszar poprawnych współrzędnych | stała `AREA` w `scripts/lib/stations.mjs` |
 | Limit obszarów obsługi na mapie | stała `COVERAGE_LIMIT` w `src/js/map.js` |
 | Kolory interfejsu | tokeny CSS w `src/style.scss` |
+| Zawartość mapy strony i pliku robots.txt | `lib/sitemap.mjs` |
 
 ## Testy
 

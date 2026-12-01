@@ -103,7 +103,7 @@ Zmienne środowiskowe:
 
 | Zmienna | Opis |
 | --- | --- |
-| `DATA_BUILD` | Sposób przygotowania danych: `auto` (domyślnie), `full` (zawsze pełne budowanie), `reuse` (kopia bez sprawdzania wydania w BIP UKE). |
+| `DATA_BUILD` | Sposób przygotowania danych: `auto` (domyślnie: podgląd gałęzi kopiuje dane ze strony, produkcja buduje je od nowa, gdy BIP UKE ma nowsze wydanie), `full` (zawsze pełne budowanie), `reuse` (kopia bez sprawdzania wydania w BIP UKE). |
 | `DATA_REUSE_URL` | Strona, z której skrypt kopiuje dane. Wartość domyślna: `https://nadajniki.yasiu.pl`. |
 | `SITE_URL` | Adres strony w mapie strony i w pliku `robots.txt`. Wartość domyślna: `https://nadajniki.yasiu.pl`. |
 | `HISTORY_MONTHS` | Liczba poprzednich wydań do historii zmian. Wartość domyślna: `12`. Wartość `0` wyłącza historię. |

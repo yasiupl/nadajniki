@@ -2,22 +2,23 @@
 //
 // Pełne budowanie (fetch-data, build-data, fetch-stats) trwa kilka minut. Gdy zmiana dotyczy tylko
 // interfejsu, skrypt kopiuje gotowe pliki z działającej strony. Zmienna DATA_BUILD wybiera tryb:
-//   auto (domyślnie)  kopia, jeśli dane strony są aktualne i potok danych się nie zmienił,
+//   auto (domyślnie)  w podglądzie gałęzi kopia, w produkcji kopia tylko wtedy, gdy BIP UKE nie ma
+//                     nowszego wydania; w obu przypadkach potok danych musi być ten sam,
 //   full              zawsze pełne budowanie,
 //   reuse             kopia bez sprawdzania aktualności (potok danych nadal musi być ten sam).
-// Dane strony są aktualne, jeśli BIP UKE nie ma nowszego wydania. Jeśli BIP UKE nie działa, podgląd gałęzi
-// używa danych młodszych niż MAX_AGE_DAYS, a produkcja buduje dane od nowa.
+// Świeże dane buduje produkcja: cron w dniu przebudowy albo ręczny workflow GitHub Actions.
+// Pełną tabelę decyzji opisuje lib/data-reuse.mjs i docs/architektura.md.
 // Opcja --dry-run tylko wypisuje decyzję.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pipelineHash } from './lib/pipeline.mjs'
 import { latestBipRelease } from './lib/sources.mjs'
+import { decideData } from '../lib/data-reuse.mjs'
 
 const MODE = process.env.DATA_BUILD || 'auto'
 const SITE_URL = (process.env.DATA_REUSE_URL || 'https://nadajniki.yasiu.pl').replace(/\/$/, '')
 const OUTPUT_DIR = path.join('dist', 'data')
-const MAX_AGE_DAYS = 31
 const PARALLEL_DOWNLOADS = 16
 const TIMEOUT_MS = 30000
 
@@ -31,31 +32,17 @@ async function fetchOk(url) {
 }
 
 async function decide() {
-    if (MODE === 'full') return { reuse: false, reason: 'DATA_BUILD=full' }
-
-    let manifest
-    try {
-        manifest = await (await fetchOk(`${SITE_URL}/data/manifest.json`)).json()
-    } catch (error) {
-        return { reuse: false, reason: `brak danych do skopiowania na ${SITE_URL} (${error.message})` }
-    }
-    const pipeline = pipelineHash()
-    if (manifest.pipeline !== pipeline) {
-        return { reuse: false, reason: `potok danych jest inny niż na stronie (${manifest.pipeline} / ${pipeline})` }
-    }
-    if (MODE === 'reuse') return { reuse: true, reason: 'DATA_BUILD=reuse', manifest }
-
-    try {
-        const latest = await latestBipRelease()
-        if (latest > manifest.release) return { reuse: false, reason: `BIP UKE ma nowe wydanie ${latest} (strona: ${manifest.release})` }
-        return { reuse: true, reason: `dane strony są aktualne (wydanie ${manifest.release})`, manifest }
-    } catch (error) {
-        const age = (Date.now() - manifest.generated) / 86400000
-        if (isPreview && age < MAX_AGE_DAYS) {
-            return { reuse: true, reason: `BIP UKE nie działa (${error.message}), dane mają ${Math.floor(age)} dni`, manifest }
+    let manifest = null
+    let manifestError = ''
+    if (MODE !== 'full') {
+        try {
+            manifest = await (await fetchOk(`${SITE_URL}/data/manifest.json`)).json()
+        } catch (error) {
+            manifestError = `${SITE_URL}: ${error.message}`
         }
-        return { reuse: false, reason: `BIP UKE nie działa (${error.message})` }
     }
+
+    return decideData({ mode: MODE, isPreview, manifest, manifestError, pipeline: pipelineHash(), latestRelease: latestBipRelease })
 }
 
 async function copyFromSite(manifest) {
